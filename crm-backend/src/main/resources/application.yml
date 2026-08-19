@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: crm-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://crm-mysql:3306/elcrms?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+
+mybatis:
+  mapper-locations: classpath:/mapper/*.xml
+  type-aliases-package: com.trae.crm.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    jdbc-type-for-null: NULL
+
+# JWT 密钥生产环境应通过环境变量覆盖，默认有效期为 24 小时。
+jwt:
+  secret: ${JWT_SECRET:crm-jwt-secret-key-2026-very-long-enough}
+  expiration: ${JWT_EXPIRATION:86400000}
+
+logging:
+  level:
+    com.trae.crm.mapper: debug

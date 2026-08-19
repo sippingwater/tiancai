@@ -1,0 +1,51 @@
+### 1. 注册成功：请保证邮箱在 users 表中不存在
+POST http://localhost:8080/api/user/register
+Content-Type: application/json
+
+{
+  "name": "测试用户",
+  "email": "new.user@example.com",
+  "company": "测试科技有限公司",
+  "phone": "13800138000",
+  "password": "123456",
+  "confirmPassword": "123456"
+}
+
+### 2. 重复邮箱：重复执行上面的请求，预期 code=500、msg=该邮箱已注册
+POST http://localhost:8080/api/user/register
+Content-Type: application/json
+
+{
+  "name": "重复邮箱用户",
+  "email": "new.user@example.com",
+  "company": "测试科技有限公司",
+  "phone": "13900139000",
+  "password": "123456",
+  "confirmPassword": "123456"
+}
+
+### 3. 两次密码不一致：预期 code=400
+POST http://localhost:8080/api/user/register
+Content-Type: application/json
+
+{
+  "name": "测试用户",
+  "email": "password.test@example.com",
+  "company": "测试科技有限公司",
+  "phone": "13800138000",
+  "password": "123456",
+  "confirmPassword": "654321"
+}
+
+### 4. 参数校验失败：预期 code=400、msg=邮箱格式不正确
+POST http://localhost:8080/api/user/register
+Content-Type: application/json
+
+{
+  "name": "测试用户",
+  "email": "wrong-email",
+  "company": "测试科技有限公司",
+  "phone": "13800138000",
+  "password": "123456",
+  "confirmPassword": "123456"
+}

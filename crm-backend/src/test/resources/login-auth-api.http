@@ -1,0 +1,35 @@
+@baseUrl = http://localhost:8080
+
+### 1. 登录成功：测试账号密码需与数据库 MD5 数据一致
+POST {{baseUrl}}/api/user/login
+Content-Type: application/json
+
+{
+  "email": "admin@elcrms.com",
+  "password": "123456"
+}
+
+### 2. 邮箱或密码错误：预期 code=500、msg=邮箱或密码错误
+POST {{baseUrl}}/api/user/login
+Content-Type: application/json
+
+{
+  "email": "admin@elcrms.com",
+  "password": "wrong-password"
+}
+
+### 3. 参数校验失败：预期 code=400、msg=邮箱格式不正确
+POST {{baseUrl}}/api/user/login
+Content-Type: application/json
+
+{
+  "email": "wrong-email",
+  "password": "123456"
+}
+
+### 4. 未携带 token 访问受保护接口：预期 HTTP 401、code=401
+GET {{baseUrl}}/api/protected-example
+
+### 5. 携带无效 token：预期 HTTP 401、msg=登录已过期，请重新登录
+GET {{baseUrl}}/api/protected-example
+token: invalid-token

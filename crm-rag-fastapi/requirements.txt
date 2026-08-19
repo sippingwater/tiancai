@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sse-starlette
+langchain==0.1.20
+langchain-community==0.0.38
+redis==4.6.0
+dashscope
+python-dotenv
+pandas
+tiktoken

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trae.crm.mapper.CustomerMapper">
+
+    <resultMap id="CustomerResultMap" type="com.trae.crm.entity.Customer">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="company" column="company"/>
+        <result property="email" column="email"/>
+        <result property="phone" column="phone"/>
+        <result property="status" column="status"/>
+        <result property="totalSales" column="total_sales"/>
+        <result property="points" column="points"/>
+        <result property="version" column="version"/>
+        <result property="lastContact" column="last_contact"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="CustomerVOResultMap" type="com.trae.crm.vo.CustomerVO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="company" column="company"/>
+        <result property="email" column="email"/>
+        <result property="phone" column="phone"/>
+        <result property="status" column="status"/>
+        <result property="totalSales" column="total_sales"/>
+        <result property="points" column="points"/>
+        <result property="lastContact" column="last_contact"/>
+    </resultMap>
+
+    <!-- PageHelper 会在这条动态 SQL 外层追加 MySQL limit。 -->
+    <select id="selectPage" resultMap="CustomerVOResultMap">
+        SELECT id,
+               TRIM(name) AS name,
+               TRIM(company) AS company,
+               email,
+               phone,
+               status,
+               total_sales,
+               points,
+               last_contact
+        FROM customers
+        <where>
+            status &lt;&gt; 'inactive'
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    name LIKE CONCAT('%', #{keyword}, '%')
+                    OR company LIKE CONCAT('%', #{keyword}, '%')
+                    OR email LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY updated_at DESC, id DESC
+    </select>
+
+    <select id="selectVOById" resultMap="CustomerVOResultMap">
+        SELECT id,
+               TRIM(name) AS name,
+               TRIM(company) AS company,
+               email,
+               phone,
+               status,
+               total_sales,
+               points,
+               last_contact
+        FROM customers
+        WHERE id = #{id}
+          AND status &lt;&gt; 'inactive'
+        LIMIT 1
+    </select>
+
+    <!-- 行锁与事务配合，避免删除校验期间并发插入关联商机。 -->
+    <select id="selectActiveByIdForUpdate" resultMap="CustomerResultMap">
+        SELECT id,
+               name,
+               company,
+               email,
+               phone,
+               status,
+               total_sales,
+               points,
+               version,
+               last_contact,
+               created_at,
+               updated_at
+        FROM customers
+        WHERE id = #{id}
+          AND status &lt;&gt; 'inactive'
+        LIMIT 1
+        FOR UPDATE
+    </select>
+
+    <select id="countByEmail" resultType="long">
+        SELECT COUNT(1)
+        FROM customers
+        WHERE email = #{email}
+        <if test="excludeId != null">
+            AND id &lt;&gt; #{excludeId}
+        </if>
+    </select>
+
+    <select id="countOpportunitiesByCustomerId" resultType="long">
+        SELECT COUNT(1)
+        FROM opportunities
+        WHERE customer_id = #{customerId}
+    </select>
+
+    <insert id="insert"
+            parameterType="com.trae.crm.entity.Customer"
+            useGeneratedKeys="true"
+            keyProperty="id"
+            keyColumn="id">
+        INSERT INTO customers (
+            name,
+            company,
+            email,
+            phone,
+            status,
+            total_sales,
+            points,
+            last_contact
+        ) VALUES (
+            #{name},
+            #{company},
+            #{email},
+            #{phone},
+            #{status},
+            #{totalSales},
+            #{points},
+            #{lastContact}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.trae.crm.entity.Customer">
+        UPDATE customers
+        <set>
+            name = #{name},
+            company = #{company},
+            email = #{email},
+            phone = #{phone},
+            status = #{status},
+            total_sales = #{totalSales},
+            points = #{points},
+            last_contact = #{lastContact},
+            version = COALESCE(version, 0) + 1,
+            updated_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id}
+          AND status &lt;&gt; 'inactive'
+    </update>
+
+    <update id="softDelete">
+        UPDATE customers
+        SET status = 'inactive',
+            version = COALESCE(version, 0) + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND status &lt;&gt; 'inactive'
+    </update>
+</mapper>

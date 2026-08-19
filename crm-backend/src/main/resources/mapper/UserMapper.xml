@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.trae.crm.mapper.UserMapper">
+
+    <!-- 注册前邮箱唯一性预校验，禁止使用 select *。 -->
+    <select id="countByEmail" resultType="long">
+        SELECT COUNT(1)
+        FROM users
+        WHERE email = #{email}
+    </select>
+
+    <!-- created_at、updated_at 使用 users 表中定义的数据库默认值。 -->
+    <insert id="insert"
+            parameterType="com.trae.crm.entity.User"
+            useGeneratedKeys="true"
+            keyProperty="id"
+            keyColumn="id">
+        INSERT INTO users (
+            email,
+            password,
+            name,
+            company,
+            phone
+        ) VALUES (
+            #{email},
+            #{password},
+            #{name},
+            #{company},
+            #{phone}
+        )
+    </insert>
+
+    <!-- 登录查询显式列出字段，严禁使用 select *。 -->
+    <select id="selectByEmail" resultType="com.trae.crm.entity.User">
+        SELECT id,
+               email,
+               password,
+               name,
+               company,
+               phone,
+               created_at,
+               updated_at
+        FROM users
+        WHERE email = #{email}
+        LIMIT 1
+    </select>
+
+    <select id="selectRoleIdsByUserId" resultType="long">
+        SELECT DISTINCT role_id
+        FROM user_role
+        WHERE user_id = #{userId}
+          AND role_id IS NOT NULL
+    </select>
+
+    <!-- 通过角色权限关系表加载前端路由鉴权所需信息。 -->
+    <select id="selectPermUrlsByRoleIds" resultType="com.trae.crm.vo.PermVO">
+        SELECT DISTINCT p.name,
+                        p.url
+        FROM role_perm rp
+        INNER JOIN perms p ON p.id = rp.perm_id
+        WHERE rp.role_id IN
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+        ORDER BY p.name,
+                 p.url
+    </select>
+
+</mapper>
